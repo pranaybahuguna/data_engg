@@ -15,13 +15,15 @@
 | TypeScript | **5.4+** | strict mode mandatory |
 | Angular | **18 LTS** | standalone components, signals |
 | Node.js | **20 LTS** | build only; never production runtime |
-| Python | **3.11** | PySpark jobs, scripts |
+| Python | **3.11** | Airflow DAGs, PySpark jobs, scripts |
 | PySpark | **3.5+** | on Synapse / Databricks |
 | dbt-core | **1.8+** | with `dbt-oracle 1.8+` adapter |
 | Oracle | **23ai (23.5+)** | AI Vector Search required |
-| Temporal Server | **1.24+** | self-hosted or Cloud `[OPEN-DECISION]` |
+| Apache Airflow | **2.10+** | scheduled batch orchestration; CeleryExecutor or KubernetesExecutor for QUA+ |
+| Airflow metadata DB | **PostgreSQL 15+** | dedicated; not Oracle |
+| Temporal Server | **1.24+** | self-hosted or Cloud `[OPEN-DECISION]`; event-driven workflows only |
 | Temporal Java SDK | **1.26+** | |
-| Camunda | **8.5+** (Zeebe) | |
+| Camunda | **8.5+** (Zeebe) | human / governance workflows |
 | Apache Atlas | **2.4+** | |
 | Apache Kafka | **3.7+** | for CDC / event streams |
 | Apicurio Registry | **3.0+** | schema registry |
@@ -107,7 +109,8 @@
 cib-apmindus-architecture/              # this MD set + ADRs + diagrams
 cib-apmindus-data-model/                # logical + physical model, Flyway base DDL
 cib-apmindus-infra/                     # Terraform
-cib-apmindus-orchestration/             # Temporal workflows
+cib-apmindus-airflow/                   # Airflow DAGs (Python)
+cib-apmindus-orchestration/             # Temporal workflows (Java)
 cib-apmindus-camunda/                   # BPMN processes
 cib-apmindus-semantic/                  # dbt-oracle project (semantic + marts)
 cib-apmindus-spark/                     # PySpark heavy jobs
@@ -240,10 +243,11 @@ cib-apmindus-<service>/
 | Oracle view | `V_<entity>` | `V_APPLICATION_CURRENT` |
 | Oracle materialized view | `MV_<purpose>` | `MV_INVENTORY_BY_BU_DAILY` |
 | dbt model | snake_case with prefix | `v_application`, `mv_obso_top_exposed_apps` |
-| Temporal workflow | `WF_<PURPOSE>` | `WF_RAW_TO_SSOT_APPLICATION` |
+| Airflow DAG | `DAG_<LAYER>_<PURPOSE>` | `DAG_INGEST_GOLDENAPP_APPLICATIONS`, `DAG_REFRESH_MARTS` |
+| Temporal workflow | `WF_<PURPOSE>` | `WF_INGEST_MYIAM_CDC`, `WF_EXPORT` |
 | Spring Batch job | `JOB_<LAYER>_<PURPOSE>` | `JOB_RAW_GOLDENAPP_INGEST` |
 | Camunda process key | `process_<domain>_<action>` | `process_dq_exception_review` |
-| Temporal task queue | `apmindus-<layer>-<purpose>` | `apmindus-ingestion-batch` |
+| Temporal task queue | `apmindus-<purpose>` | `apmindus-cdc`, `apmindus-export` |
 | K8s namespace | `apmindus-<env>` | `apmindus-prd` |
 | ADLS container | `apmindus-<purpose>` | `apmindus-raw` |
 | ADLS path (raw) | `/<source>/<dataset>/ingestion_date=YYYY-MM-DD/run_id=<uuid>/` | |

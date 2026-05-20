@@ -75,7 +75,7 @@ Each transition is governed by a strict contract. The implementation agent must 
 - **No transformation allowed.** Type coercion, deduplication, joins, or business rules are forbidden at this stage.
 
 ### 2.2 `[CONTRACT]` Raw → SSOT
-- **Trigger**: Temporal workflow `WF_RAW_TO_SSOT_<dataset>` invoked after raw ingestion success
+- **Trigger**: Airflow DAG `DAG_RAW_TO_SSOT_<dataset>` invoked after raw ingestion success
 - **Inputs**: latest raw file(s) for the dataset
 - **Processing**:
   1. Schema validation against registered Avro/JSON schema

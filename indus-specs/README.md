@@ -12,7 +12,7 @@ This repository contains the layer-by-layer technical contract that the platform
 - **Sources:** 13 systems (GoldenApp, ABACUS, DPR, OBSO Tracker, OPAL, REFWEB, MYIAM, ServiceNow, API Ref, IC Portal, CMDB, DevOps Platform, Data Capture)
 - **Four marts:** Inventory · Lifecycle · Obsolescence · Vulnerability
 - **Three consumption channels:** BI (Power BI), API (REST + files), LLM (RAG with Oracle 23ai vector search)
-- **Reference stack:** Angular 18 + Java 21 / Spring Boot 3.3 + Oracle 23ai, with ADLS Gen2 for the raw zone and Temporal + Spring Batch + Camunda 8 for orchestration
+- **Reference stack:** Angular 18 + Java 21 / Spring Boot 3.3 + Oracle 23ai, with ADLS Gen2 for the raw zone and Apache Airflow + Temporal + Spring Batch + Camunda 8 for orchestration (Airflow for scheduled batch, Temporal for event-driven and long-running)
 
 ---
 
@@ -101,12 +101,14 @@ Every file is a self-contained specification document. Read `00-README.md` first
 - Cross-channel contract: same definitions, same freshness, same security
 
 ### `09-orchestration.md` — Workflow & job execution
-- Layered orchestration model (Temporal for cross-pipeline, Spring Batch for jobs, Camunda for human workflows)
-- Temporal workflow inventory for Phase 1 (`WF_INGEST_*`, `WF_RAW_TO_SSOT_*`, `WF_REFRESH_*`, `WF_EXPORT`, `WF_REPROCESS_*`)
-- Workflow design rules (determinism, activities, retry policies, versioning)
+- Layered orchestration model (Airflow for scheduled batch, Temporal for event-driven & long-running, Spring Batch for per-job logic, Camunda for human workflows)
+- Side-by-side Airflow vs Temporal comparison and decision tree for which to use
+- Airflow DAG inventory (`DAG_INGEST_*`, `DAG_RAW_TO_SSOT_*`, `DAG_REFRESH_*`, `DAG_FILE_EXPORT_*`, `DAG_RECONCILIATION_*`)
+- Temporal workflow inventory (`WF_INGEST_MYIAM_CDC`, `WF_INGEST_DEVOPS_WEBHOOK`, `WF_EXPORT`, `WF_REPROCESS_*`)
+- DAG / workflow design rules and repository layouts
 - Spring Batch job skeleton and the 8-step Raw → SSOT pattern
 - PySpark override rule for high-volume processing
-- Camunda 8 process inventory (DQ exception review, dedup review, schema changes, onboarding, access requests, etc.)
+- Camunda 8 process inventory (DQ exception review, dedup review, schema changes, onboarding, access requests, etc.) and how it's called from either orchestrator
 - End-to-end scheduling matrix (data ingested at 02:00 visible in marts by 06:00 CET)
 - Layered failure handling (retry → skip → compensation → incident → alert) and backfill mechanism
 

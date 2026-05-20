@@ -150,9 +150,11 @@ The yellow band of the architecture diagram lists five concerns. Each maps to a 
 - Per §2 above. One Spring Boot service per source.
 
 ### 4.2 Orchestration / scheduling of ingestion
-- **Temporal workflow** per dataset: `WF_INGEST_<SOURCE>_<DATASET>`
-- Schedules defined in `apm-indus-orchestration/schedules.yml`
-- Dependencies (e.g., "REFWEB must complete before GoldenApp processing") declared as upstream signals
+- **Scheduled sources (cron-driven)**: Airflow DAG per dataset — `DAG_INGEST_<SOURCE>_<DATASET>` (GoldenApp, ABACUS, DPR, OBSO Tracker, OPAL, REFWEB, ServiceNow, API Ref, IC Portal, CMDB)
+- **Event-driven sources**: Temporal workflow per dataset — `WF_INGEST_<SOURCE>_<DATASET>` (MYIAM Kafka CDC, DevOps Platform webhooks, Data Capture push events)
+- Schedules defined in `cib-apmindus-airflow/dags/*` for DAGs and `cib-apmindus-orchestration/` for Temporal workflows
+- Dependencies (e.g., "REFWEB must complete before GoldenApp processing") declared as Airflow dataset outlets or Temporal upstream signals
+- See `09-orchestration.md` for the decision tree on which engine to use
 
 ### 4.3 Ingestion error handling
 - All connector exceptions → `IngestionException` with category enum: `CONNECTIVITY`, `AUTH`, `SCHEMA`, `RATE_LIMIT`, `DATA`, `UNKNOWN`

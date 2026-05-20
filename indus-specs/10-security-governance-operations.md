@@ -87,7 +87,7 @@ Session context (`APMINDUS.USER_BK`) is set by the connection pool via `DBMS_SES
 #### Storage
 - Operational audit in `APM_PORTAL.T_AUDIT_EVENT` (defined in `07-consumption-portal.md §5`)
 - Long-term archive shipped to **Azure Blob immutable storage** with 10-year retention and legal hold capability
-- Daily export job (`WF_AUDIT_ARCHIVE`) moves older audit events to archive
+- Daily export job (`DAG_AUDIT_ARCHIVE`) moves older audit events to archive
 
 #### Querying
 - Audit UI in the portal (admin-only) with filtering and CSV export
@@ -242,7 +242,7 @@ Grafana dashboards: one per layer + one platform overview.
 - Secrets in Vault, scoped per env, accessed via Vault Agent sidecar
 
 #### Data refresh between environments
-- QUA / PRE refreshed from PRD nightly via masking pipeline (`WF_ENV_REFRESH`)
+- QUA / PRE refreshed from PRD nightly via masking pipeline (`DAG_ENV_REFRESH`)
 - Masking rules per `APM_SEC.T_MASKING_POLICY`
 
 ### C.4 Technical & functional documentation

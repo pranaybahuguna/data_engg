@@ -23,7 +23,7 @@ Each mart is independently buildable, independently consumable, and **fully rebu
 - Surrogate keys on every dimension; degenerate dimensions allowed on facts for source IDs.
 
 ### 2.2 Refresh
-- All marts rebuild **daily at 05:00 CET** via Temporal workflow `WF_REFRESH_MARTS` after SSOT + Semantic finish
+- All marts rebuild **daily at 05:00 CET** via Airflow DAG `DAG_REFRESH_MARTS` after SSOT + Semantic finish
 - Refresh is **full rebuild by default**, incremental only for facts > 50M rows
 - Refresh duration target: < 60 minutes for the full mart layer
 
@@ -260,7 +260,7 @@ This re-derives the entire mart from the Semantic Layer. No mart row contains da
 
 1. Conformed dimensions deployed in `APM_MART_DIMENSIONS` with `D_TIME` populated 2010-2040.
 2. All four mart schemas exist with facts, dims, and at least three pre-aggregated views each.
-3. Daily `WF_REFRESH_MARTS` workflow rebuilds the full mart layer within the 60-minute budget.
+3. Daily `DAG_REFRESH_MARTS` DAG rebuilds the full mart layer within the 60-minute budget.
 4. Read-only Oracle roles created and granted appropriately to API and BI service accounts.
 5. Sample queries from each consumption channel return expected results in QUA.
 6. Rebuild-from-scratch test successful in DEV.

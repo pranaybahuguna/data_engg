@@ -46,7 +46,8 @@ The reference architecture diagram is provided separately (`Application architec
 | Raw landing zone | **Azure Data Lake Storage Gen2** | Immutable object store; non-negotiable for raw |
 | Heavy transformation engine | **Apache Spark (PySpark) on Azure Synapse / Databricks** | Used only where Java/Spring Batch is insufficient (volumes > 100M rows/run) |
 | SQL transformations | **dbt-oracle** | Semantic + marts layer transformations |
-| Cross-pipeline orchestration | **Temporal (Java SDK)** | MIT licensed — confirmed April 2025 |
+| Scheduled batch pipelines | **Apache Airflow 2.10+** | DAG-based scheduling for all cron-driven flows |
+| Event-driven & long-running workflows | **Temporal (Java SDK)** | Durable state, signals; Kafka consumers, webhooks, async exports, long backfills |
 | Job execution | **Spring Batch 5** | Per-job logic, restartability, chunk processing |
 | Human / governance workflows | **Camunda 8** | Data steward approvals, DQ exception escalations |
 | API gateway | **Spring Cloud Gateway** | |
@@ -85,7 +86,9 @@ The reference architecture diagram is provided separately (`Application architec
 - Standard error contract per `Problem Details for HTTP APIs` (RFC 9457)
 
 ### 4.5 Workflows
-- Temporal task queues: `apmindus-<layer>-<purpose>` (e.g. `apmindus-ingestion-batch`, `apmindus-ssot-historization`)
+- Airflow DAG names: `DAG_<LAYER>_<PURPOSE>` (e.g. `DAG_INGEST_GOLDENAPP_APPLICATIONS`, `DAG_REFRESH_MARTS`)
+- Temporal workflows: `WF_<PURPOSE>` (e.g. `WF_INGEST_MYIAM_CDC`, `WF_EXPORT`)
+- Temporal task queues: `apmindus-<purpose>` (e.g. `apmindus-cdc`, `apmindus-export`)
 - Spring Batch job names: `JOB_<LAYER>_<PURPOSE>` (e.g. `JOB_RAW_GOLDENAPP_INGEST`)
 - Camunda process keys: `process_<domain>_<action>` (e.g. `process_dq_exception_review`)
 

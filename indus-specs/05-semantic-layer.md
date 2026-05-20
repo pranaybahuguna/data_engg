@@ -198,7 +198,7 @@ WITH TARGET ACCURACY 95;
 ```
 
 #### Embedding pipeline
-- Triggered nightly by Temporal workflow `WF_VECTOR_CONTEXT_REFRESH`
+- Triggered nightly by Airflow DAG `DAG_VECTOR_CONTEXT_REFRESH`
 - For each updated catalogue / metric / glossary entry, generate a concise descriptive paragraph (template-based) and embed it via the org-approved embedding service
 - The LLM canal RAG service queries this table — never directly hits source data
 

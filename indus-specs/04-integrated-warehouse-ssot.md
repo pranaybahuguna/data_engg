@@ -178,7 +178,7 @@ Raw Parquet (run_id)
 [6] Spring Batch step  — Emit lineage to Atlas, update T_INGESTION_RUN
 ```
 
-The whole pipeline is wrapped as a **Temporal workflow** `WF_RAW_TO_SSOT_<entity>`. Each Spring Batch step is restartable; the workflow handles cross-step orchestration and compensation.
+The whole pipeline is wrapped as an **Airflow DAG** `DAG_RAW_TO_SSOT_<entity>` (scheduled to run after upstream ingest DAGs succeed). Each Spring Batch step is restartable; the DAG handles cross-step orchestration. For long-running reprocessing of historical slices, a Temporal workflow `WF_REPROCESS_<entity>` wraps the same Spring Batch jobs with durable state.
 
 > **Volume thresholds**: if a step's input exceeds **100M rows** or **50 GB**, the step is implemented in **PySpark on Synapse / Databricks** instead of Spring Batch, but with the same idempotency contract.
 
